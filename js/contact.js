@@ -1,27 +1,35 @@
-/* contact.js – contact form with validation */
-(function () {
-  const form = document.getElementById('contact-form');
-  if (!form) return;
-  const user = Auth.current();
-  if (user) { form.elements.name.value = user.firstName + ' ' + user.lastName; form.email.value = user.email; form.phone.value = user.phone || ''; }
+// Contact form is sent with fetch, so the page stays where it is.
+const contactForm = document.getElementById('contact-form');
+const okBox = document.getElementById('contact-ok');
+const counter = document.getElementById('message-count');
+const msgBox = document.getElementById('message');
 
-  const R = {
-    name: [V.required('Name'), V.minLength(2, 'Name')],
-    email: [V.required('Email'), V.email()],
-    phone: [V.phone()],
-    subject: [V.required('Subject')],
-    message: [V.required('Message'), V.minLength(10, 'Message'), V.maxLength(1000, 'Message')]
-  };
-  V.live(form, R);
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (!V.validateForm(form, R)) return;
-    const msgs = Store.messages();
-    msgs.push({ id: Store.nextId(msgs), name: form.elements.name.value.trim(), email: form.email.value.trim(), subject: form.subject.value, message: form.message.value.trim(), createdAt: new Date().toISOString() });
-    Store.saveMessages(msgs);
-    const ok = document.getElementById('contact-ok');
-    ok.hidden = false;
-    form.reset();
-    ok.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  });
-})();
+function updateCount() { counter.textContent = msgBox.value.length + ' / 2000'; }
+msgBox.addEventListener('input', updateCount);
+updateCount();
+
+contactForm.addEventListener('submit', async (e) => {
+  if (e.defaultPrevented) return;          // validate.js already stopped it
+  e.preventDefault();
+  const btn = contactForm.querySelector('button[type=submit]');
+  btn.disabled = true;
+  btn.textContent = 'Sending…';
+  try {
+    const res = await fetch(location.href, { method: 'POST', headers: { 'X-Requested-With': 'fetch' }, body: new FormData(contactForm) });
+    const data = await res.json();
+    if (data.ok) {
+      okBox.textContent = data.message;
+      okBox.hidden = false;
+      contactForm.querySelectorAll('input[name=subject], textarea').forEach((f) => { f.value = ''; });
+      updateCount();
+      toast(data.message);
+    } else {
+      Object.entries(data.errors || {}).forEach(([name, text]) => showError(contactForm.elements[name], text));
+      if (!data.errors) toast(data.error || 'Something went wrong', 'error');
+    }
+  } catch (err) {
+    toast('Could not send the message, please try again', 'error');
+  }
+  btn.disabled = false;
+  btn.textContent = 'Send message';
+});

@@ -376,3 +376,20 @@ summary { cursor: pointer; font-weight: 600; }
   .table.stack td::before { content: attr(data-label); font-weight: 700; color: var(--muted); text-align: left; flex: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* 12. PHP version additions */
+.inline-form { display: inline; margin: 0; }
+.pagination { display: flex; gap: 6px; justify-content: center; margin: 24px 0; flex-wrap: wrap; }
+.pagination a, .pagination .current { padding: 8px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+.pagination .current { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
+.fav-btn.on { color: var(--danger); border-color: var(--danger); }
+.loader { color: var(--muted); margin-left: 10px; }
+.loader[hidden] { display: none; }
+.review { border-top: 1px solid var(--border); padding: 14px 0; }
+.review p { margin: 6px 0; }
+.alert-info { background: #e8f1fd; color: #1b4f9c; }
+.nav-links .inline-form button { margin-left: 4px; }
+.cart-badge[hidden] { display: none; }
+.stat-card small { display: block; }
+.table select { max-width: 140px; }
+.admin-side a.active { background: var(--primary-soft); color: var(--primary-dark); }
