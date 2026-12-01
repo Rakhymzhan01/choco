@@ -17,6 +17,8 @@ $searchQ = $page === 'deals' ? (string) ($_GET['q'] ?? '') : '';
 <title><?= e($title) ?> | Choco</title>
 <meta name="description" content="Save up to 70% at the best places in Almaty with Choco coupons.">
 <link rel="icon" href="<?= BASE ?>/images/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Noto+Sans:wght@500&display=swap">
 <link rel="stylesheet" href="<?= BASE ?>/css/style.css">
 </head>
 <body data-base="<?= BASE ?>" data-csrf="<?= csrf_token() ?>">
@@ -24,10 +26,10 @@ $searchQ = $page === 'deals' ? (string) ($_GET['q'] ?? '') : '';
 <header class="site-header"><div class="header-box">
   <div class="topbar"><div class="topbar-inner">
     <nav class="svc-tabs" aria-label="Choco sections">
-      <a class="on" href="<?= BASE ?>/index.php">Choco<small>Coupons and discounts</small></a>
-      <a href="<?= BASE ?>/about.php">How it works<small>Buy, show, save</small></a>
-      <a href="<?= BASE ?>/contact.php?topic=partner">For business<small>Place your offer</small></a>
-      <a href="<?= BASE ?>/orders.php">My coupons<small>Codes and bookings</small></a>
+      <a class="on" href="<?= BASE ?>/index.php"><span>Choco</span>Coupons and discounts</a>
+      <a href="<?= BASE ?>/about.php"><span>How it works</span>Buy, show, save</a>
+      <a href="<?= BASE ?>/contact.php?topic=partner"><span>For business</span>Place your offer</a>
+      <a href="<?= BASE ?>/orders.php"><span>My coupons</span>Codes and bookings</a>
     </nav>
     <div class="topbar-right">
       <a class="help-pill" href="<?= BASE ?>/contact.php"><span aria-hidden="true">ⓘ</span> Help</a>
@@ -35,8 +37,8 @@ $searchQ = $page === 'deals' ? (string) ($_GET['q'] ?? '') : '';
     </div>
   </div></div>
   <div class="nav">
-    <a class="logo" href="<?= BASE ?>/index.php" aria-label="Choco home"><img src="<?= BASE ?>/images/logo.svg" alt="" width="40" height="40"><span>choco</span></a>
-    <span class="city-pill" title="Your city"><svg width="16" height="20" viewBox="0 0 16 20" aria-hidden="true"><path d="M8 0a8 8 0 0 0-8 8c0 6 8 12 8 12s8-6 8-12a8 8 0 0 0-8-8zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" fill="#1f1f1f"/></svg> Almaty</span>
+    <a class="logo" href="<?= BASE ?>/index.php" aria-label="Choco home"><img src="<?= BASE ?>/images/logo.svg" alt="" width="26" height="26"><span>choco</span></a>
+    <span class="city-pill" title="Your city"><svg viewBox="0 0 16 20" aria-hidden="true"><path d="M8 0a8 8 0 0 0-8 8c0 6 8 12 8 12s8-6 8-12a8 8 0 0 0-8-8zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" fill="#1f1f1f"/></svg> Almaty</span>
     <form class="header-search" action="<?= BASE ?>/deals.php" method="get" role="search">
       <input type="search" name="q" value="<?= e($searchQ) ?>" placeholder="I'm looking for…" aria-label="Search deals">
       <button type="submit">Find</button>
@@ -52,7 +54,7 @@ $searchQ = $page === 'deals' ? (string) ($_GET['q'] ?? '') : '';
         <a class="btn btn-login" href="<?= BASE ?>/login.php"<?= $page === 'login' ? ' aria-current="page"' : '' ?>>Log in</a>
         <a class="text-link<?= $page === 'register' ? ' active' : '' ?>" href="<?= BASE ?>/register.php">Create account</a>
       <?php endif; ?>
-      <a class="cart-link" href="<?= BASE ?>/cart.php"<?= $page === 'cart' ? ' aria-current="page"' : '' ?>><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1f1f1f" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM1 2v2h2l3.6 7.6-1.4 2.4A2 2 0 0 0 7 17h12v-2H7.4a.25.25 0 0 1-.2-.4l.9-1.6h7.4a2 2 0 0 0 1.8-1l3.6-6.5A1 1 0 0 0 20 4H5.2l-.9-2H1zm16 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>Cart <span class="cart-badge" id="cart-badge"<?= $cartCount ? '' : ' hidden' ?>><?= $cartCount ?></span></a>
+      <a class="cart-link" href="<?= BASE ?>/cart.php"<?= $page === 'cart' ? ' aria-current="page"' : '' ?>><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1f1f1f" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM1 2v2h2l3.6 7.6-1.4 2.4A2 2 0 0 0 7 17h12v-2H7.4a.25.25 0 0 1-.2-.4l.9-1.6h7.4a2 2 0 0 0 1.8-1l3.6-6.5A1 1 0 0 0 20 4H5.2l-.9-2H1zm16 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg><span class="cart-text">Cart</span><span class="cart-badge" id="cart-badge"<?= $cartCount ? '' : ' hidden' ?>><?= $cartCount ?></span></a>
     </nav>
   </div>
   <nav class="cat-bar" aria-label="Categories"><div class="cat-bar-inner">

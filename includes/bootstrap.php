@@ -186,7 +186,7 @@ function deal_card(array $d): string {
     return '<article class="card deal-card">'
         . '<a class="card-img" href="' . $url . '" tabindex="-1" aria-hidden="true">'
         . '<img src="' . BASE . '/' . e($d['image']) . '" alt="" loading="lazy">'
-        . '<span class="card-place">' . ICON_PIN . e($d['district']) . '</span>'
+        . '<span class="card-place">' . ICON_PIN . '<span>' . e($d['district']) . '</span></span>'
         . '<span class="badge-discount">up to -' . $off . '%</span></a>'
         . '<button class="card-fav fav-btn' . ($fav ? ' on' : '') . '" type="button" data-fav="' . $id . '" data-icon aria-pressed="' . ($fav ? 'true' : 'false') . '" aria-label="Save to favorites">' . ICON_BOOKMARK . '</button>'
         . '<div class="card-body">'

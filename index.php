@@ -38,6 +38,10 @@ include __DIR__ . '/includes/header.php';
 ?>
 <div class="container page-body">
   <h1 class="sr-only">Coupons and discounts in Almaty</h1>
+  <div class="banners">
+    <a class="banner" href="<?= BASE ?>/deals.php?category=pools" style="background-image: url('<?= BASE ?>/images/deals/photo-01.jpg')"><strong>Pools and water parks up to -50%</strong><span>See the deals</span></a>
+    <a class="banner" href="<?= BASE ?>/deals.php?category=travel" style="background-image: url('<?= BASE ?>/images/deals/photo-04.jpg')"><strong>Weekend in the mountains with a discount</strong><span>See the deals</span></a>
+  </div>
   <?php foreach ($sections as [$name, $link, $deals]): ?>
     <section class="deal-row">
       <div class="row-head"><h2><?= e($name) ?></h2><a href="<?= BASE ?>/<?= e($link) ?>">Show all</a></div>
