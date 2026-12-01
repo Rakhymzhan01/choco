@@ -52,7 +52,16 @@ document.addEventListener('click', async (e) => {
     add.disabled = true;
     const r = await postJSON('/api/cart.php', { action: 'add', deal_id: add.dataset.addCart, qty: qtyBox ? qtyBox.value : 1 });
     add.disabled = false;
+    if (r.ok && add.dataset.go) { location.href = BASE + '/' + add.dataset.go; return; }   // "Buy" goes straight to the cart
     if (r.ok) { setCartBadge(r.count); toast('Added to cart'); } else toast(r.error, 'error');
+    return;
+  }
+  const reveal = e.target.closest('[data-reveal]');
+  if (reveal) {
+    const link = document.createElement('a');
+    link.href = 'tel:' + reveal.dataset.reveal.replace(/[^+0-9]/g, '');
+    link.textContent = reveal.dataset.reveal;
+    reveal.replaceWith(link);
     return;
   }
   const fav = e.target.closest('[data-fav]');

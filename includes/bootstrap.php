@@ -173,19 +173,22 @@ function stars(float $rating): string {
 function deal_card(array $d): string {
     $off = round(($d['old_price'] - $d['price']) / $d['old_price'] * 100);
     $id = (int) $d['id'];
+    $url = BASE . '/deal.php?id=' . $id;
     $rating = (float) $d['avg_rating'];
     $fav = !empty($d['is_fav']);
+    $bought = (int) $d['bought'];
     return '<article class="card deal-card">'
-        . '<a class="card-img" href="' . BASE . '/deal.php?id=' . $id . '" aria-label="' . e($d['title']) . '">'
-        . '<img src="' . BASE . '/' . e($d['image']) . '" alt="' . e($d['title']) . '" loading="lazy">'
-        . '<span class="badge-discount">-' . $off . '%</span><span class="badge-district">' . e($d['district']) . '</span></a>'
-        . '<div class="card-body"><p class="merchant">' . e($d['merchant']) . '</p>'
-        . '<h3 class="card-title"><a href="' . BASE . '/deal.php?id=' . $id . '">' . e($d['title']) . '</a></h3>'
-        . '<p class="meta"><span class="stars">' . stars($rating) . '</span> <span>' . ($d['review_count'] ? number_format($rating, 1) . ' (' . (int) $d['review_count'] . ')' : 'no reviews yet') . '</span> · <span>' . (int) $d['bought'] . ' bought</span></p>'
-        . '<div class="price-row"><span class="price">' . money($d['price']) . '</span><s class="old-price">' . money($d['old_price']) . '</s></div>'
-        . '<div class="card-actions"><a class="btn btn-primary btn-sm" href="' . BASE . '/deal.php?id=' . $id . '">View details</a>'
-        . '<button class="btn btn-outline btn-sm" type="button" data-add-cart="' . $id . '" title="Add to cart">Add</button>'
-        . '<button class="btn btn-outline btn-sm fav-btn' . ($fav ? ' on' : '') . '" type="button" data-fav="' . $id . '" aria-pressed="' . ($fav ? 'true' : 'false') . '" aria-label="Favorite">' . ($fav ? '♥' : '♡') . '</button></div>'
+        . '<a class="card-img" href="' . $url . '" tabindex="-1" aria-hidden="true">'
+        . '<img src="' . BASE . '/' . e($d['image']) . '" alt="" loading="lazy">'
+        . '<span class="badge-discount">-' . $off . '%</span></a>'
+        . '<button class="card-fav fav-btn' . ($fav ? ' on' : '') . '" type="button" data-fav="' . $id . '" aria-pressed="' . ($fav ? 'true' : 'false') . '" aria-label="Favorite">' . ($fav ? '♥' : '♡') . '</button>'
+        . '<div class="card-body">'
+        . '<h3 class="card-title"><a href="' . $url . '">' . e($d['title']) . '</a></h3>'
+        . '<p class="merchant">' . e($d['merchant']) . ' · ' . $bought . ' bought</p>'
+        . '<p class="meta"><span class="stars">★</span> <strong>' . number_format($rating, 1) . '</strong> / ' . (int) $d['review_count'] . ' review' . ($d['review_count'] == 1 ? '' : 's') . '</p>'
+        . '<div class="card-foot"><div class="price-row"><span class="price">' . money($d['price']) . '</span><s class="old-price">' . money($d['old_price']) . '</s></div>'
+        . '<button class="btn btn-outline btn-sm" type="button" data-add-cart="' . $id . '" aria-label="Add to cart">🛒</button></div>'
+        . '<p class="district">📍 ' . e($d['district']) . '</p>'
         . '</div></article>';
 }
 

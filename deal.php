@@ -69,47 +69,30 @@ $st->execute([$id]);
 $reviews = $st->fetchAll();
 
 // other deals from the same category
-$st = $pdo->prepare(DEAL_SELECT . ' WHERE d.category_id = :cat AND d.id <> :id AND d.valid_until >= current_date GROUP BY d.id, m.name, c.id, c.name, dis.name ORDER BY bought DESC LIMIT 3');
+$st = $pdo->prepare(DEAL_SELECT . ' WHERE d.category_id = :cat AND d.id <> :id AND d.valid_until >= current_date GROUP BY d.id, m.name, c.id, c.name, dis.name ORDER BY bought DESC LIMIT 4');
 $st->execute(['cat' => $deal['category_id'], 'id' => $id, 'uid' => $uid]);
 $related = $st->fetchAll();
 
 $off = round(($deal['old_price'] - $deal['price']) / $deal['old_price'] * 100);
 $expired = $deal['valid_until'] < date('Y-m-d');
 $title = $deal['title'];
-$page = 'deals';
+$page = 'deal';
 include __DIR__ . '/includes/header.php';
 ?>
 <div class="container page-body">
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="<?= BASE ?>/index.php">Home</a> › <a href="<?= BASE ?>/deals.php">Deals</a> › <a href="<?= BASE ?>/deals.php?category=<?= e($deal['category_id']) ?>"><?= e($deal['category']) ?></a></nav>
-  <div class="details-grid">
-    <div class="details-media"><img src="<?= BASE ?>/<?= e($deal['image']) ?>" alt="<?= e($deal['title']) ?>"><span class="badge-discount big">-<?= $off ?>%</span></div>
-    <div>
-      <p class="merchant-name"><?= e($deal['merchant']) ?> · <?= e($deal['district']) ?></p>
-      <h1><?= e($deal['title']) ?></h1>
-      <p class="meta"><span class="stars"><?= stars((float) $deal['avg_rating']) ?></span> <?= $deal['review_count'] ? number_format($deal['avg_rating'], 1) . ' (' . (int) $deal['review_count'] . ' reviews)' : 'No reviews yet' ?> · <?= (int) $deal['bought'] ?> bought</p>
-      <div class="price-box">
-        <div class="price-row"><span class="price big"><?= money($deal['price']) ?></span><s class="old-price"><?= money($deal['old_price']) ?></s></div>
-        <p class="save">You save <?= money($deal['old_price'] - $deal['price']) ?></p>
-        <p><small>Valid until <?= e(date('d M Y', strtotime($deal['valid_until']))) ?></small></p>
-        <?php if ($expired): ?>
-          <div class="alert alert-error">This deal has expired.</div>
-        <?php else: ?>
-          <div class="buy-row">
-            <label class="sr-only" for="qty">Quantity</label>
-            <select id="qty"><?php for ($i = 1; $i <= 10; $i++) echo "<option>$i</option>"; ?></select>
-            <button class="btn btn-primary btn-lg" type="button" data-add-cart="<?= $id ?>" data-qty-from="qty">Add to cart</button>
-            <button class="btn btn-outline btn-lg fav-btn<?= $deal['is_fav'] ? ' on' : '' ?>" type="button" data-fav="<?= $id ?>" aria-pressed="<?= $deal['is_fav'] ? 'true' : 'false' ?>" aria-label="Favorite"><?= $deal['is_fav'] ? '♥' : '♡' ?></button>
-          </div>
-        <?php endif; ?>
-      </div>
-    </div>
-  </div>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="<?= BASE ?>/index.php">Home</a> / <a href="<?= BASE ?>/deals.php">All</a> / <a href="<?= BASE ?>/deals.php?category=<?= e($deal['category_id']) ?>"><?= e($deal['category']) ?></a> / <span><?= e($deal['merchant']) ?></span></nav>
+  <h1 class="deal-title"><?= e($deal['title']) ?></h1>
+  <p class="meta deal-sub"><span class="stars">★</span> <strong><?= number_format($deal['avg_rating'], 1) ?></strong> / <a href="#reviews"><?= (int) $deal['review_count'] ?> reviews</a> · <?= (int) $deal['bought'] ?> bought · 📍 <?= e($deal['district']) ?></p>
+  <div class="deal-layout">
+    <div class="deal-main">
+      <div class="details-media"><img src="<?= BASE ?>/<?= e($deal['image']) ?>" alt="<?= e($deal['title']) ?>"><span class="badge-discount big">-<?= $off ?>%</span></div>
+      <nav class="tabs deal-tabs" aria-label="Deal sections"><a href="#info" class="active">Information</a><a href="#reviews">Reviews (<?= count($reviews) ?>)</a><a href="#contacts">Contacts</a></nav>
   <div class="details-body">
-    <section><h2>About this deal</h2><p><?= nl2br(e($extra['description'])) ?></p></section>
-    <section><h2>What is included</h2><ul class="check-list"><?php foreach (array_filter(explode("\n", $extra['features'])) as $f) echo '<li>' . e($f) . '</li>'; ?></ul></section>
-    <section><h2>Conditions</h2><p><?= nl2br(e($extra['conditions'])) ?></p></section>
-    <section><h2>Where</h2><p><?= e($deal['merchant']) ?><br><?= e($extra['address']) ?><br><?= e($extra['phone']) ?></p></section>
-
+    <section id="info"><h2>Important information</h2><ul class="check-list"><?php foreach (array_filter(explode("\n", $extra['features'])) as $f) echo '<li>' . e($f) . '</li>'; ?></ul>
+      <h3>Conditions</h3><p><?= nl2br(e($extra['conditions'])) ?></p>
+      <h3>Description</h3><p><?= nl2br(e($extra['description'])) ?></p></section>
+    <section id="contacts"><h2>Contacts</h2><p><strong><?= e($deal['merchant']) ?></strong><br><?= e($extra['address']) ?><br>
+      <button class="btn btn-outline btn-sm" type="button" data-reveal="<?= e($extra['phone']) ?>">Show phone number</button></p></section>
     <section id="reviews"><h2>Reviews (<?= count($reviews) ?>)</h2>
       <?php if ($user && $canReview): ?>
         <form method="post" class="panel" novalidate>
@@ -133,8 +116,31 @@ include __DIR__ . '/includes/header.php';
       <?php endforeach; ?>
     </section>
   </div>
+    </div>
+    <aside class="buy-box">
+      <div class="buy-box-head"><span class="badge-inline">-<?= $off ?>%</span><s class="old-price"><?= money($deal['old_price']) ?></s></div>
+      <div class="price big"><?= money($deal['price']) ?></div>
+      <p class="save">You save <?= money($deal['old_price'] - $deal['price']) ?></p>
+      <dl class="buy-facts">
+        <div><dt>Bought</dt><dd><?= (int) $deal['bought'] ?></dd></div>
+        <div><dt>Reviews</dt><dd><?= (int) $deal['review_count'] ?></dd></div>
+        <div><dt>Valid until</dt><dd><?= e(date('d.m.Y', strtotime($deal['valid_until']))) ?></dd></div>
+      </dl>
+      <?php if ($expired): ?>
+        <div class="alert alert-error">This deal has expired.</div>
+      <?php else: ?>
+        <div class="buy-row">
+          <label for="qty">Quantity</label>
+          <select id="qty"><?php for ($i = 1; $i <= 10; $i++) echo "<option>$i</option>"; ?></select>
+        </div>
+        <button class="btn btn-primary btn-lg btn-block" type="button" data-add-cart="<?= $id ?>" data-qty-from="qty" data-go="cart.php">Buy</button>
+        <button class="btn btn-outline btn-block" type="button" data-add-cart="<?= $id ?>" data-qty-from="qty">Add to cart</button>
+        <button class="btn btn-outline btn-block fav-btn<?= $deal['is_fav'] ? ' on' : '' ?>" type="button" data-fav="<?= $id ?>" aria-pressed="<?= $deal['is_fav'] ? 'true' : 'false' ?>" aria-label="Favorite"><?= $deal['is_fav'] ? '♥' : '♡' ?></button>
+      <?php endif; ?>
+    </aside>
+  </div>
   <?php if ($related): ?>
-    <h2 class="section-title">More in <?= e($deal['category']) ?></h2>
+    <h2 class="section-title">Similar deals</h2>
     <div class="grid"><?= implode('', array_map('deal_card', $related)) ?></div>
   <?php endif; ?>
 </div>
