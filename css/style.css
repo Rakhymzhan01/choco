@@ -549,3 +549,9 @@ a:hover { color: var(--hover-red); }
   .banners { grid-template-columns: 1fr; }
   .banner strong { font-size: 22px; }
 }
+
+/* logo: same box as the reference (132x26, flush with the header padding), navy geometric wordmark */
+.nav .logo { width: 132px; height: 26px; margin: 5px 0 0; gap: 7px; font-family: Montserrat, Roboto, sans-serif; font-size: 27px; font-weight: 700; line-height: 26px; letter-spacing: -.6px; color: #2d2f7b; }
+.nav .logo img { width: 26px; height: 26px; border-radius: 7px; }
+.nav .logo span { position: relative; top: -2px; }
+@media (max-width: 1060px) { .nav .logo { margin: 0; width: auto; } }

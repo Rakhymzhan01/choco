@@ -18,7 +18,7 @@ $searchQ = $page === 'deals' ? (string) ($_GET['q'] ?? '') : '';
 <meta name="description" content="Save up to 70% at the best places in Almaty with Choco coupons.">
 <link rel="icon" href="<?= BASE ?>/images/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Noto+Sans:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Roboto:wght@400;500;700;900&family=Noto+Sans:wght@500&display=swap">
 <link rel="stylesheet" href="<?= BASE ?>/css/style.css">
 </head>
 <body data-base="<?= BASE ?>" data-csrf="<?= csrf_token() ?>">
