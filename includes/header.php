@@ -37,7 +37,11 @@ $searchQ = $page === 'deals' ? (string) ($_GET['q'] ?? '') : '';
     </div>
   </div></div>
   <div class="nav">
-    <a class="logo" href="<?= BASE ?>/index.php" aria-label="Choco home"><span>choco</span><svg class="logo-tag" viewBox="0 0 40 28" aria-hidden="true"><path d="M6 2h28a4 4 0 0 1 4 4v5a3 3 0 0 0 0 6v5a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4v-5a3 3 0 0 0 0-6V6a4 4 0 0 1 4-4z" fill="#f7da3b"/><text x="20" y="20" text-anchor="middle" font-family="Montserrat, Roboto, sans-serif" font-size="15" font-weight="700" fill="#2d2f7b">%</text></svg></a>
+    <?php if (is_file(__DIR__ . '/../images/brand/logo.svg')): // local demo only, the file is not in git ?>
+      <a class="logo logo-brand" href="<?= BASE ?>/index.php" aria-label="Home"><img src="<?= BASE ?>/images/brand/logo.svg" alt="" width="132" height="26"></a>
+    <?php else: ?>
+      <a class="logo" href="<?= BASE ?>/index.php" aria-label="Choco home"><span>choco</span><svg class="logo-tag" viewBox="0 0 40 28" aria-hidden="true"><path d="M6 2h28a4 4 0 0 1 4 4v5a3 3 0 0 0 0 6v5a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4v-5a3 3 0 0 0 0-6V6a4 4 0 0 1 4-4z" fill="#f7da3b"/><text x="20" y="20" text-anchor="middle" font-family="Montserrat, Roboto, sans-serif" font-size="15" font-weight="700" fill="#2d2f7b">%</text></svg></a>
+    <?php endif; ?>
     <span class="city-pill" title="Your city"><svg viewBox="0 0 16 20" aria-hidden="true"><path d="M8 0a8 8 0 0 0-8 8c0 6 8 12 8 12s8-6 8-12a8 8 0 0 0-8-8zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" fill="#1f1f1f"/></svg> Almaty</span>
     <form class="header-search" action="<?= BASE ?>/deals.php" method="get" role="search">
       <input type="search" name="q" value="<?= e($searchQ) ?>" placeholder="I'm looking for…" aria-label="Search deals">

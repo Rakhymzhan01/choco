@@ -1,1 +1,4 @@
 .DS_Store
+
+# third-party brand files for the local demo only, never committed
+images/brand/
