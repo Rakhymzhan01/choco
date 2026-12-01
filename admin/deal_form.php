@@ -15,7 +15,7 @@ if ($id) {
 $merchants = $pdo->query('SELECT id, name FROM merchants ORDER BY name')->fetchAll();
 $cats = $pdo->query('SELECT id, name FROM categories ORDER BY sort_order')->fetchAll();
 $districts = $pdo->query('SELECT id, name FROM districts ORDER BY name')->fetchAll();
-$images = array_map('basename', glob(__DIR__ . '/../images/deals/*.svg'));
+$images = array_map('basename', glob(__DIR__ . '/../images/deals/*.{svg,jpg}', GLOB_BRACE));
 sort($images);
 
 $errors = [];

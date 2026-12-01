@@ -108,4 +108,4 @@ Schema in `sql/schema.sql`, data in `sql/seed.sql` (7 users, 13 deals, 12 mercha
 43 test cases (valid, invalid, missing data, boundary, business logic, permissions) in `tests/run_tests.sh`, listed in `tests/TEST_CASES.md` together with 5 edge cases and how they are handled.
 
 ### 9. Submission
-Source code in this repo, database in `sql/`, images in `images/` (no external libraries), setup and test accounts above, history in git.
+Source code in this repo, database in `sql/`, images in `images/` (deal photos are public domain, sources listed in `images/deals/CREDITS.md`; no external libraries), setup and test accounts above, history in git.

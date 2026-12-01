@@ -49,54 +49,54 @@ INSERT INTO deals (merchant_id, category_id, district_id, title, description, fe
     (1, 'pools', (SELECT id FROM districts WHERE name = 'Bostandyk'), 'Full-day pool pass for adults and kids', 'Spend the whole day at one of the largest swimming complexes in Almaty. The pass includes access to the main 25 m pool, the kids'' pool and the sun terrace.', 'Access to adult and kids'' pools
 Free lockers and showers
 Open daily 08:00 – 22:00
-Towel rental available on site', 'One pass per person. Children under 5 enter free with an adult. Swimming caps are mandatory.', 5000, 2500, 'images/deals/deal-01.svg', current_date + 70, now() - interval '193 days'),
+Towel rental available on site', 'One pass per person. Children under 5 enter free with an adult. Swimming caps are mandatory.', 5000, 2500, 'images/deals/photo-01.jpg', current_date + 70, now() - interval '193 days'),
     (2, 'kids', (SELECT id FROM districts WHERE name = 'Almaly'), 'Trampoline park: 2 hours of jumping', 'Two hours of non-stop fun on 60+ connected trampolines, foam pit, dodgeball court and a ninja track. Perfect for kids and teens.', '60+ trampolines
 Foam pit and ninja track
 Special anti-slip socks included
-Coach on every zone', 'Booking 1 day in advance is recommended. Minimum age 4. Parents must sign a waiver.', 4500, 2700, 'images/deals/deal-02.svg', current_date + 25, now() - interval '186 days'),
+Coach on every zone', 'Booking 1 day in advance is recommended. Minimum age 4. Parents must sign a waiver.', 4500, 2700, 'images/deals/photo-02.jpg', current_date + 25, now() - interval '186 days'),
     (3, 'spa', (SELECT id FROM districts WHERE name = 'Auezov'), 'Finnish sauna + hammam for up to 4 people (2 hours)', 'A private spa suite with a Finnish sauna, a Turkish hammam, a plunge pool and a lounge zone with herbal tea.', 'Private suite for up to 4 guests
 Finnish sauna + hammam
 Herbal tea and fruit plate
-Sheets and slippers included', 'Advance booking required. Valid Monday – Thursday. Not combinable with other offers.', 24000, 12000, 'images/deals/deal-03.svg', '2027-02-28', now() - interval '179 days'),
+Sheets and slippers included', 'Advance booking required. Valid Monday – Thursday. Not combinable with other offers.', 24000, 12000, 'images/deals/photo-03.jpg', '2027-02-28', now() - interval '179 days'),
     (4, 'travel', (SELECT id FROM districts WHERE name = 'Medeu'), '3 nights in a mountain-view hotel at Shymbulak', 'Three relaxing nights for two in a cozy double room with panoramic mountain views, breakfast included, five minutes from the ski lift.', 'Double room with mountain view
 Daily breakfast for two
 Free parking and Wi-Fi
-Ski storage room', 'Valid for 2 adults. Subject to availability; not valid on public holidays.', 120000, 78000, 'images/deals/deal-04.svg', '2027-04-15', now() - interval '172 days'),
+Ski storage room', 'Valid for 2 adults. Subject to availability; not valid on public holidays.', 120000, 78000, 'images/deals/photo-04.jpg', '2027-04-15', now() - interval '172 days'),
     (5, 'fun', (SELECT id FROM districts WHERE name = 'Zhetysu'), 'Karaoke room for 6 with a snack set (2 hours)', 'A private karaoke room with 50,000+ songs in Kazakh, Russian, English and Korean, a light show and a snack set for the whole group.', 'Room for up to 6 guests
 50,000+ songs
 Snack set and soft drinks
-Professional sound system', 'Booking required. Valid Sunday – Thursday before 20:00.', 18000, 9900, 'images/deals/deal-05.svg', current_date + 14, now() - interval '165 days'),
+Professional sound system', 'Booking required. Valid Sunday – Thursday before 20:00.', 18000, 9900, 'images/deals/photo-05.jpg', current_date + 14, now() - interval '165 days'),
     (6, 'medical', (SELECT id FROM districts WHERE name = 'Alatau'), 'MRI check: brain + cervical spine', 'A 3 Tesla MRI scan of the brain and cervical spine with a radiologist''s written conclusion and a digital copy of the images.', '3 Tesla MRI scanner
 Radiologist conclusion included
 Images on disk or by email
-Results within 24 hours', 'Appointment required. Bring your ID. Contraindications must be discussed with the doctor.', 38000, 22800, 'images/deals/deal-06.svg', '2027-05-31', now() - interval '158 days'),
+Results within 24 hours', 'Appointment required. Bring your ID. Contraindications must be discussed with the doctor.', 38000, 22800, 'images/deals/photo-06.jpg', '2027-05-31', now() - interval '158 days'),
     (7, 'sport', (SELECT id FROM districts WHERE name = 'Medeu'), '1-month gym membership + 2 personal trainings', 'A full month of unlimited access to the gym and group classes plus two personal sessions with a certified coach.', 'Unlimited gym access
 Group classes: yoga, cross-training
 2 personal trainings
-Locker room and sauna', 'For new clients only. Membership activates on the first visit within 30 days.', 30000, 15000, 'images/deals/deal-07.svg', '2027-02-15', now() - interval '151 days'),
+Locker room and sauna', 'For new clients only. Membership activates on the first visit within 30 days.', 30000, 15000, 'images/deals/photo-07.jpg', '2027-02-15', now() - interval '151 days'),
     (8, 'beauty', (SELECT id FROM districts WHERE name = 'Bostandyk'), 'Gel manicure + pedicure with coating', 'Hardware manicure and pedicure with premium gel polish, including nail shaping and a hand massage.', 'Hardware manicure + pedicure
 Premium gel polish
 Hand massage
-Sterile single-use tools', 'Booking by phone. Nail extensions and removal are charged separately.', 14000, 6900, 'images/deals/deal-08.svg', '2027-03-15', now() - interval '144 days'),
+Sterile single-use tools', 'Booking by phone. Nail extensions and removal are charged separately.', 14000, 6900, 'images/deals/photo-08.jpg', '2027-03-15', now() - interval '144 days'),
     (9, 'food', (SELECT id FROM districts WHERE name = 'Almaly'), 'Set menu: 2 pizzas + 2 drinks', 'Two 32 cm wood-fired pizzas of your choice and two soft drinks or lemonades. Dine in or take away.', '2 pizzas of your choice
 2 drinks
 Wood-fired oven
-Dine in or takeaway', 'Valid daily until 17:00. Premium pizzas have a small surcharge.', 11000, 5500, 'images/deals/deal-09.svg', current_date + 40, now() - interval '137 days'),
+Dine in or takeaway', 'Valid daily until 17:00. Premium pizzas have a small surcharge.', 11000, 5500, 'images/deals/photo-09.jpg', current_date + 40, now() - interval '137 days'),
     (10, 'services', (SELECT id FROM districts WHERE name = 'Turksib'), 'Car interior dry cleaning (sedan or crossover)', 'Deep cleaning of seats, carpets, ceiling and plastic with professional extractors, plus an ozone treatment against odors.', 'Seats, carpets and ceiling
 Plastic restoration
 Ozone treatment
-Takes about 3 hours', 'Prior appointment required. SUVs and minivans have a 5,000 ₸ surcharge.', 25000, 14900, 'images/deals/deal-10.svg', '2027-04-30', now() - interval '130 days'),
+Takes about 3 hours', 'Prior appointment required. SUVs and minivans have a 5,000 ₸ surcharge.', 25000, 14900, 'images/deals/photo-10.jpg', '2027-04-30', now() - interval '130 days'),
     (11, 'fun', (SELECT id FROM districts WHERE name = 'Alatau'), 'Pottery masterclass for two with tea', 'A relaxed 2.5 hour masterclass where you will make your own ceramic cup or bowl on the potter''s wheel, guided by a professional ceramist.', 'Potter''s wheel session for 2
 All materials included
 Tea and sweets
-Pieces fired and ready in 2 weeks', 'Booking 3 days in advance. Minimum age 12.', 16000, 8800, 'images/deals/deal-11.svg', '2027-03-01', now() - interval '123 days'),
+Pieces fired and ready in 2 weeks', 'Booking 3 days in advance. Minimum age 12.', 16000, 8800, 'images/deals/photo-11.jpg', '2027-03-01', now() - interval '123 days'),
     (12, 'medical', (SELECT id FROM districts WHERE name = 'Auezov'), 'Dental hygiene: ultrasonic cleaning + Air Flow', 'Professional teeth cleaning with ultrasound and Air Flow, polishing and fluoride coating. Includes a dentist consultation.', 'Ultrasonic scaling
 Air Flow stain removal
 Polishing and fluoride
-Dentist consultation', 'One visit per person. Appointment required.', 22000, 9900, 'images/deals/deal-12.svg', '2027-06-30', now() - interval '116 days');
+Dentist consultation', 'One visit per person. Appointment required.', 22000, 9900, 'images/deals/photo-12.jpg', '2027-06-30', now() - interval '116 days');
 
 INSERT INTO deals (merchant_id, category_id, district_id, title, description, features, conditions, old_price, price, image, valid_until) VALUES
-    (3, 'spa', 1, 'Stone massage for one (60 minutes)', 'A relaxing hot stone massage for the back and shoulders with aroma oils.', E'Hot basalt stones\nAroma oils\nTea after the session', 'Booking 1 day in advance.', 15000, 9000, 'images/deals/deal-03.svg', current_date + 120);
+    (3, 'spa', 1, 'Stone massage for one (60 minutes)', 'A relaxing hot stone massage for the back and shoulders with aroma oils.', E'Hot basalt stones\nAroma oils\nTea after the session', 'Booking 1 day in advance.', 15000, 9000, 'images/deals/photo-13.jpg', current_date + 120);
 
 INSERT INTO orders (user_id, status, usage_date, usage_time, people, phone, comment, payment, total, created_at) VALUES
     (2, 'Completed', current_date + -53, '19:30', 1, '+77010000002', '', 'Kaspi', 15000, now() - interval '84 days'),

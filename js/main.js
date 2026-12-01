@@ -70,8 +70,25 @@ document.addEventListener('click', async (e) => {
     if (r.ok) {
       fav.classList.toggle('on', r.favorite);
       fav.setAttribute('aria-pressed', r.favorite);
-      fav.textContent = r.favorite ? '♥' : '♡';
+      if (!('icon' in fav.dataset)) fav.textContent = r.favorite ? '♥' : '♡';   // card bookmarks keep their icon
       toast(r.favorite ? 'Saved to favorites' : 'Removed from favorites', 'info');
     } else toast(r.error, 'error');
   }
+});
+
+// deal rows on the home page scroll sideways; the arrows move by one card and hide at the ends
+document.querySelectorAll('.deal-row').forEach((row) => {
+  const track = row.querySelector('.row-track');
+  const prev = row.querySelector('.row-arrow.prev');
+  const next = row.querySelector('.row-arrow.next');
+  const step = () => track.firstElementChild.getBoundingClientRect().width + 30;
+  const update = () => {
+    prev.hidden = track.scrollLeft < 5;
+    next.hidden = track.scrollLeft + track.clientWidth >= track.scrollWidth - 5;
+  };
+  prev.addEventListener('click', () => track.scrollBy({ left: -step() }));
+  next.addEventListener('click', () => track.scrollBy({ left: step() }));
+  track.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
 });

@@ -85,7 +85,7 @@ include __DIR__ . '/includes/header.php';
   <p class="meta deal-sub"><span class="stars">★</span> <strong><?= number_format($deal['avg_rating'], 1) ?></strong> / <a href="#reviews"><?= (int) $deal['review_count'] ?> reviews</a> · <?= (int) $deal['bought'] ?> bought · 📍 <?= e($deal['district']) ?></p>
   <div class="deal-layout">
     <div class="deal-main">
-      <div class="details-media"><img src="<?= BASE ?>/<?= e($deal['image']) ?>" alt="<?= e($deal['title']) ?>"><span class="badge-discount big">-<?= $off ?>%</span></div>
+      <div class="details-media"><img src="<?= BASE ?>/<?= e($deal['image']) ?>" alt="<?= e($deal['title']) ?>"><span class="badge-discount">-<?= $off ?>%</span></div>
       <nav class="tabs deal-tabs" aria-label="Deal sections"><a href="#info" class="active">Information</a><a href="#reviews">Reviews (<?= count($reviews) ?>)</a><a href="#contacts">Contacts</a></nav>
   <div class="details-body">
     <section id="info"><h2>Important information</h2><ul class="check-list"><?php foreach (array_filter(explode("\n", $extra['features'])) as $f) echo '<li>' . e($f) . '</li>'; ?></ul>

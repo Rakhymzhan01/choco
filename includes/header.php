@@ -9,9 +9,6 @@ $cats = $pdo->query('SELECT c.id, c.name, c.icon, COUNT(d.id) AS deals
     GROUP BY c.id ORDER BY c.sort_order')->fetchAll();
 $activeCat = $_GET['category'] ?? '';
 $searchQ = $page === 'deals' ? (string) ($_GET['q'] ?? '') : '';
-function nav_link(string $key, string $file, string $text, string $page): string {
-    return '<a href="' . BASE . '/' . $file . '"' . ($page === $key ? ' class="active" aria-current="page"' : '') . '>' . $text . '</a>';
-}
 ?><!DOCTYPE html>
 <html lang="en">
 <head>
@@ -24,44 +21,46 @@ function nav_link(string $key, string $file, string $text, string $page): string
 </head>
 <body data-base="<?= BASE ?>" data-csrf="<?= csrf_token() ?>">
 <a class="sr-only" href="#main">Skip to content</a>
-<header class="site-header">
-  <div class="topbar"><div class="container topbar-inner">
-    <span class="topbar-tagline">Coupons and discounts in Almaty</span>
-    <nav class="topbar-links" aria-label="Service links">
-      <a href="<?= BASE ?>/about.php">How it works</a>
-      <a href="<?= BASE ?>/contact.php">Help</a>
-      <a href="<?= BASE ?>/contact.php?topic=partner">For business</a>
+<header class="site-header"><div class="header-box">
+  <div class="topbar"><div class="topbar-inner">
+    <nav class="svc-tabs" aria-label="Choco sections">
+      <a class="on" href="<?= BASE ?>/index.php">Choco<small>Coupons and discounts</small></a>
+      <a href="<?= BASE ?>/about.php">How it works<small>Buy, show, save</small></a>
+      <a href="<?= BASE ?>/contact.php?topic=partner">For business<small>Place your offer</small></a>
+      <a href="<?= BASE ?>/orders.php">My coupons<small>Codes and bookings</small></a>
     </nav>
+    <div class="topbar-right">
+      <a class="help-pill" href="<?= BASE ?>/contact.php"><span aria-hidden="true">ⓘ</span> Help</a>
+      <div class="lang" aria-label="Language"><span class="on">Eng</span></div>
+    </div>
   </div></div>
-  <div class="container nav">
-    <a class="logo" href="<?= BASE ?>/index.php" aria-label="Choco home"><img src="<?= BASE ?>/images/logo.svg" alt="" width="34" height="34"><span>Choco</span></a>
-    <span class="city-pill" title="Your city">📍 Almaty</span>
+  <div class="nav">
+    <a class="logo" href="<?= BASE ?>/index.php" aria-label="Choco home"><img src="<?= BASE ?>/images/logo.svg" alt="" width="40" height="40"><span>choco</span></a>
+    <span class="city-pill" title="Your city"><svg width="16" height="20" viewBox="0 0 16 20" aria-hidden="true"><path d="M8 0a8 8 0 0 0-8 8c0 6 8 12 8 12s8-6 8-12a8 8 0 0 0-8-8zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" fill="#1f1f1f"/></svg> Almaty</span>
     <form class="header-search" action="<?= BASE ?>/deals.php" method="get" role="search">
-      <input type="search" name="q" value="<?= e($searchQ) ?>" placeholder="Search deals, places and services" aria-label="Search deals">
-      <button class="btn btn-primary" type="submit">Find</button>
+      <input type="search" name="q" value="<?= e($searchQ) ?>" placeholder="I'm looking for…" aria-label="Search deals">
+      <button type="submit">Find</button>
     </form>
     <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">☰</button>
     <nav class="nav-links" id="nav-links" aria-label="Main navigation">
       <?php if ($user): ?>
-        <?= nav_link('favorites', 'favorites.php', '♡ Favorites', $page) ?>
-        <?= nav_link('orders', 'orders.php', 'My coupons', $page) ?>
-        <?= nav_link('profile', 'profile.php', e($user['first_name']), $page) ?>
-        <?php if ($user['role'] === 'admin') echo nav_link('admin', 'admin/index.php', 'Admin', $page); ?>
+        <a class="btn btn-login" href="<?= BASE ?>/profile.php"<?= $page === 'profile' ? ' aria-current="page"' : '' ?>><?= e($user['first_name']) ?></a>
+        <a class="text-link<?= $page === 'favorites' ? ' active' : '' ?>" href="<?= BASE ?>/favorites.php">Favorites</a>
+        <?php if ($user['role'] === 'admin'): ?><a class="text-link<?= $page === 'admin' ? ' active' : '' ?>" href="<?= BASE ?>/admin/index.php">Admin</a><?php endif; ?>
         <form method="post" action="<?= BASE ?>/logout.php" class="inline-form"><?= csrf_field() ?><button type="submit" class="link-btn">Log out</button></form>
       <?php else: ?>
-        <?= nav_link('login', 'login.php', 'Log in', $page) ?>
-        <?= nav_link('register', 'register.php', 'Create account', $page) ?>
+        <a class="btn btn-login" href="<?= BASE ?>/login.php"<?= $page === 'login' ? ' aria-current="page"' : '' ?>>Log in</a>
+        <a class="text-link<?= $page === 'register' ? ' active' : '' ?>" href="<?= BASE ?>/register.php">Create account</a>
       <?php endif; ?>
-      <a class="cart-link<?= $page === 'cart' ? ' active' : '' ?>" href="<?= BASE ?>/cart.php">🛒 Cart <span class="cart-badge" id="cart-badge"<?= $cartCount ? '' : ' hidden' ?>><?= $cartCount ?></span></a>
+      <a class="cart-link" href="<?= BASE ?>/cart.php"<?= $page === 'cart' ? ' aria-current="page"' : '' ?>><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1f1f1f" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM1 2v2h2l3.6 7.6-1.4 2.4A2 2 0 0 0 7 17h12v-2H7.4a.25.25 0 0 1-.2-.4l.9-1.6h7.4a2 2 0 0 0 1.8-1l3.6-6.5A1 1 0 0 0 20 4H5.2l-.9-2H1zm16 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>Cart <span class="cart-badge" id="cart-badge"<?= $cartCount ? '' : ' hidden' ?>><?= $cartCount ?></span></a>
     </nav>
   </div>
-  <div class="cat-bar"><div class="container cat-bar-inner">
-    <a href="<?= BASE ?>/deals.php"<?= $page === 'deals' && $activeCat === '' ? ' class="active"' : '' ?>>All deals</a>
+  <nav class="cat-bar" aria-label="Categories"><div class="cat-bar-inner">
     <?php foreach ($cats as $c): ?>
-      <a href="<?= BASE ?>/deals.php?category=<?= e($c['id']) ?>"<?= $page === 'deals' && $activeCat === $c['id'] ? ' class="active"' : '' ?>><?= $c['icon'] ?> <?= e($c['name']) ?> <small><?= (int) $c['deals'] ?></small></a>
+      <a href="<?= BASE ?>/deals.php?category=<?= e($c['id']) ?>"<?= $page === 'deals' && $activeCat === $c['id'] ? ' class="active" aria-current="page"' : '' ?>><?= e($c['name']) ?></a>
     <?php endforeach; ?>
-  </div></div>
-</header>
+  </div></nav>
+</div></header>
 <main id="main">
 <?php foreach ($_SESSION['flash'] ?? [] as [$type, $text]): ?>
   <div class="container"><div class="alert alert-<?= e($type) ?>" role="status"><?= e($text) ?></div></div>
