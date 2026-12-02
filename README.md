@@ -38,13 +38,15 @@ Test accounts:
 
 Tests: `bash tests/run_tests.sh http://localhost:8000` runs 43 checks (list and explanations in [tests/TEST_CASES.md](tests/TEST_CASES.md)). They create a user and a booking, so use a test database.
 
-Deployment: Hugging Face Docker Space. Deployed link: _to be added_.
+Deployment: SnapDeploy (free Docker hosting, no card). Deployed link: _to be added_.
+
+- On snapdeploy.dev: sign in with GitHub, choose "Deploy from GitHub", pick this repository and the `main` branch. The `Dockerfile` is used as is; SnapDeploy passes the port in `PORT`. No environment variables are needed.
+- Free containers sleep after about 15 minutes without visitors; the first visit after that shows a wake page for about a minute.
 
 - `Dockerfile` builds one container with PHP 8.3 and PostgreSQL 15. `docker/start.sh` creates the database from `sql/schema.sql` and `sql/seed.sql` on every start, so each restart (or wake-up after sleep) is a fresh copy of the demo data. PostgreSQL listens only on a local socket.
 - `docker/router.php` hides `sql/`, `tests/`, `includes/`, `docker/` and dotfiles from visitors.
 - Run it locally: `docker build -t choco . && docker run -p 7860:7860 choco`, then open http://localhost:7860.
-- Deploy: create a Space on huggingface.co (SDK: Docker, Blank), then run `docker/deploy-hf.sh <user>/<space>` and log in with your Hugging Face username and a write token.
-- Open the site at `https://<user>-<space>.hf.space`, not inside the huggingface.co page: browsers block the login cookie inside that frame.
+- Hugging Face Spaces also work (Docker SDK, which needs a paid account): `docker/deploy-hf.sh <user>/<space>`, then open `https://<user>-<space>.hf.space` directly, not inside the huggingface.co page.
 
 ## Where each requirement is done
 
