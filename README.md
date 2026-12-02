@@ -1,3 +1,13 @@
+---
+title: Choco
+emoji: 🎟️
+colorFrom: yellow
+colorTo: blue
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # Choco
 
 Coupon and discount website for Almaty (end-term project, Web Programming). Users search deals, put them in a cart, book a visit and get coupon codes. Admins manage deals, merchants, users and bookings and see reports.
@@ -28,7 +38,13 @@ Test accounts:
 
 Tests: `bash tests/run_tests.sh http://localhost:8000` runs 43 checks (list and explanations in [tests/TEST_CASES.md](tests/TEST_CASES.md)). They create a user and a booking, so use a test database.
 
-Deployment: not deployed yet. Any host with PHP and PostgreSQL works: upload the files, create the database, run the two SQL files and set the `CHOCO_*` variables. Deployed link: _to be added_.
+Deployment: Hugging Face Docker Space. Deployed link: _to be added_.
+
+- `Dockerfile` builds one container with PHP 8.3 and PostgreSQL 15. `docker/start.sh` creates the database from `sql/schema.sql` and `sql/seed.sql` on every start, so each restart (or wake-up after sleep) is a fresh copy of the demo data. PostgreSQL listens only on a local socket.
+- `docker/router.php` hides `sql/`, `tests/`, `includes/`, `docker/` and dotfiles from visitors.
+- Run it locally: `docker build -t choco . && docker run -p 7860:7860 choco`, then open http://localhost:7860.
+- Deploy: create a Space on huggingface.co (SDK: Docker, Blank), then run `docker/deploy-hf.sh <user>/<space>` and log in with your Hugging Face username and a write token.
+- Open the site at `https://<user>-<space>.hf.space`, not inside the huggingface.co page: browsers block the login cookie inside that frame.
 
 ## Where each requirement is done
 
