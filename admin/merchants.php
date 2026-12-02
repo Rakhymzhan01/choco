@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = (int) ($_POST['id'] ?? 0);
     if ($action === 'delete') {
         try {
-            $pdo->prepare('DELETE FROM merchants WHERE id = ?')->execute([$id]);
+            delete_merchant($id);
             flash('success', 'Merchant deleted.');
         } catch (PDOException $e) {
             if ($e->getCode() !== '23503') throw $e;      // foreign key: the merchant still has deals
@@ -25,11 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($phone !== '' && !valid_phone($phone)) $errors['phone'] = 'Phone must be 10–18 digits.';
     if (!$errors) {
         try {
-            if ($id) {
-                $pdo->prepare('UPDATE merchants SET name = ?, address = ?, phone = ? WHERE id = ?')->execute([$name, $address, $phone, $id]);
-            } else {
-                $pdo->prepare('INSERT INTO merchants (name, address, phone) VALUES (?, ?, ?)')->execute([$name, $address, $phone]);
-            }
+            save_merchant($id, $name, $address, $phone);
             flash('success', 'Merchant saved.');
             redirect('admin/merchants.php');
         } catch (PDOException $e) {
@@ -39,12 +35,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $edit = ['id' => $id, 'name' => $name, 'address' => $address, 'phone' => $phone];
 } elseif (isset($_GET['edit'])) {
-    $st = $pdo->prepare('SELECT * FROM merchants WHERE id = ?');
-    $st->execute([(int) $_GET['edit']]);
-    $edit = $st->fetch() ?: null;
+    $edit = get_merchant((int) $_GET['edit']);
 }
 
-$merchants = $pdo->query('SELECT m.*, COUNT(d.id) AS deals FROM merchants m LEFT JOIN deals d ON d.merchant_id = m.id GROUP BY m.id ORDER BY m.name')->fetchAll();
+$merchants = merchants_with_deals();
 admin_start('Merchants', 'merchants');
 ?>
 <div class="two-col">

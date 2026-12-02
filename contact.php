@@ -16,8 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (mb_strlen($message) < 10 || mb_strlen($message) > 2000) $errors['message'] = 'Message must be 10–2000 characters.';
 
     if (!$errors) {
-        $pdo->prepare('INSERT INTO messages (user_id, name, email, subject, message) VALUES (?, ?, ?, ?, ?)')
-            ->execute([$user['id'] ?? null, $name, $email, $subject, $message]);
+        add_message($user['id'] ?? null, $name, $email, $subject, $message);
         if ($ajax) json_out(['ok' => true, 'message' => 'Thank you! Your message was sent.']);
         flash('success', 'Thank you! Your message was sent.');
         redirect('contact.php');

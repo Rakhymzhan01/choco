@@ -2,11 +2,7 @@
 require __DIR__ . '/includes/bootstrap.php';
 $user = require_login();
 
-$st = $pdo->prepare('SELECT d.id, d.title, d.price, d.image, d.valid_until, m.name AS merchant, c.qty
-    FROM cart_items c JOIN deals d ON d.id = c.deal_id JOIN merchants m ON m.id = d.merchant_id
-    WHERE c.user_id = ? ORDER BY d.title');
-$st->execute([$user['id']]);
-$items = $st->fetchAll();
+$items = cart_items($user['id']);
 $total = 0;
 $hasExpired = false;
 foreach ($items as $i) {

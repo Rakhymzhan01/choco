@@ -4,12 +4,7 @@ $user = current_user();
 $uid = $user['id'] ?? 0;
 $id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT);
 
-$deal = null;
-if ($id) {
-    $st = $pdo->prepare(DEAL_SELECT . ' WHERE d.id = :id GROUP BY d.id, m.name, c.id, c.name, dis.name');
-    $st->execute(['id' => $id, 'uid' => $uid]);
-    $deal = $st->fetch();
-}
+$deal = $id ? get_deal($id, $uid) : null;
 if (!$deal) {
     http_response_code(404);
     $title = 'Deal not found';
@@ -19,21 +14,15 @@ if (!$deal) {
     exit;
 }
 
-$extra = $pdo->prepare('SELECT d.description, d.features, d.conditions, m.address, m.phone FROM deals d JOIN merchants m ON m.id = d.merchant_id WHERE d.id = ?');
-$extra->execute([$id]);
-$extra = $extra->fetch();
+$extra = deal_details($id);
 
 $errors = [];
 $canReview = false;
 $myReview = null;
 if ($user) {
     // only people who bought the deal (and did not cancel) can review it
-    $st = $pdo->prepare("SELECT EXISTS (SELECT 1 FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE oi.deal_id = ? AND o.user_id = ? AND o.status <> 'Cancelled')");
-    $st->execute([$id, $user['id']]);
-    $canReview = $st->fetchColumn();
-    $st = $pdo->prepare('SELECT * FROM reviews WHERE deal_id = ? AND user_id = ?');
-    $st->execute([$id, $user['id']]);
-    $myReview = $st->fetch() ?: null;
+    $canReview = user_bought_deal($id, $user['id']);
+    $myReview = get_review($id, $user['id']);
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -48,30 +37,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (mb_strlen($comment) < 5 || mb_strlen($comment) > 500) $errors['comment'] = 'Write 5–500 characters.';
         if (!$errors) {
             // adding a second review just updates the first one (UNIQUE deal_id + user_id)
-            $pdo->prepare('INSERT INTO reviews (deal_id, user_id, rating, comment) VALUES (?, ?, ?, ?)
-                ON CONFLICT (deal_id, user_id) DO UPDATE SET rating = EXCLUDED.rating, comment = EXCLUDED.comment, created_at = now()')
-                ->execute([$id, $user['id'], $rating, $comment]);
+            save_review($id, $user['id'], $rating, $comment);
             flash('success', 'Thanks for your review!');
             redirect('deal.php?id=' . $id . '#reviews');
         }
     } elseif ($action === 'delete_review') {
         // a user can delete only their own review, an admin can delete any
         $rid = (int) ($_POST['review_id'] ?? 0);
-        $st = $pdo->prepare('DELETE FROM reviews WHERE id = ? AND deal_id = ? AND (user_id = ? OR ?)');
-        $st->execute([$rid, $id, $user['id'], $user['role'] === 'admin' ? 'true' : 'false']);
-        flash($st->rowCount() ? 'success' : 'error', $st->rowCount() ? 'Review deleted.' : 'You cannot delete this review.');
+        $deleted = delete_review($rid, $id, $user['id'], $user['role'] === 'admin');
+        flash($deleted ? 'success' : 'error', $deleted ? 'Review deleted.' : 'You cannot delete this review.');
         redirect('deal.php?id=' . $id . '#reviews');
     }
 }
 
-$st = $pdo->prepare('SELECT r.id, r.rating, r.comment, r.created_at, r.user_id, u.first_name, u.last_name FROM reviews r JOIN users u ON u.id = r.user_id WHERE r.deal_id = ? ORDER BY r.created_at DESC');
-$st->execute([$id]);
-$reviews = $st->fetchAll();
+$reviews = deal_reviews($id);
 
 // other deals from the same category
-$st = $pdo->prepare(DEAL_SELECT . ' WHERE d.category_id = :cat AND d.id <> :id AND d.valid_until >= current_date GROUP BY d.id, m.name, c.id, c.name, dis.name ORDER BY bought DESC LIMIT 4');
-$st->execute(['cat' => $deal['category_id'], 'id' => $id, 'uid' => $uid]);
-$related = $st->fetchAll();
+$related = related_deals($deal['category_id'], $id, $uid);
 
 $off = round(($deal['old_price'] - $deal['price']) / $deal['old_price'] * 100);
 $expired = $deal['valid_until'] < date('Y-m-d');

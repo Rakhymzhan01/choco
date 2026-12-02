@@ -54,7 +54,7 @@ Deployment: SnapDeploy (free Docker hosting, no card). Deployed link: _to be add
 - **Pages:** user side `index`, `deals`, `deal`, `cart`, `checkout`, `order`, `orders`, `favorites`, `profile`, `login`, `register`, `about`, `contact`, `privacy`, `terms` (all `.php` in the root); admin side in `admin/`: `index`, `reports`, `deals`, `deal_form`, `merchants`, `orders`, `users`, `messages`.
 - **Header, navigation, footer:** `includes/header.php` and `includes/footer.php`, included by every page. The menu differs for guests, users and admins.
 - **Design:** one stylesheet, `css/style.css`.
-- **Search, filter, sort, pagination:** `deals.php` with `includes/search.php` (text, category, district, max price, min rating, 6 sort orders, 6 deals per page). Admin lists and "My bookings" have their own filters and paging.
+- **Search, filter, sort, pagination:** `deals.php` with `search_deals()` in `includes/queries.php` (text, category, district, max price, min rating, 6 sort orders, 6 deals per page). Admin lists and "My bookings" have their own filters and paging.
 - **User / admin interfaces:** user pages use `require_login()`, everything in `admin/` goes through `includes/admin.php` which calls `require_admin()`.
 
 ### 2. HTML and CSS
@@ -79,13 +79,15 @@ Deployment: SnapDeploy (free Docker hosting, no card). Deployed link: _to be add
 - **Invalid requests and DB errors:** 404 for unknown deals and bookings, 403/401/405 for forbidden or wrong requests, unique and foreign-key errors are caught (`23505`, `23503`) and shown as messages, other exceptions go to `fail_server()` in `bootstrap.php` (logged, visitor sees a short message).
 
 ### 4. Database and SQL
-Schema in `sql/schema.sql`, data in `sql/seed.sql` (7 users, 13 deals, 12 merchants, 34 bookings, 36 reviews, etc.).
+All SQL is in one file, `includes/queries.php`, one function per query (for example `search_deals()`, `create_booking()`, `report_unsold_deals()`). The pages only call these functions.
+
+Schema in `sql/schema.sql`, data in `sql/seed.sql` (30 users, 20 deals, 19 merchants, 130 bookings, 64 reviews, etc.).
 
 - **12 tables:** `users`, `categories`, `districts`, `merchants`, `deals`, `reviews`, `favorites`, `cart_items`, `orders`, `order_items`, `coupon_codes`, `messages`.
 - **Keys and constraints:** primary and foreign keys (with `CASCADE`, `SET NULL` or `RESTRICT` as needed), `UNIQUE` on email / coupon code / one review per user per deal, `CHECK` on role, status, rating, quantity and `price < old_price`.
 - **INSERT / SELECT / UPDATE / DELETE:** all four are used by the forms listed above.
 - **Queries:**
-  - JOIN of several tables: `DEAL_SELECT` in `includes/bootstrap.php` (deals, merchants, categories, districts)
+  - JOIN of several tables: `DEAL_SELECT` in `includes/queries.php` (deals, merchants, categories, districts)
   - LEFT JOIN: same query (reviews), the "deals nobody booked" report, category counts on the home page
   - subqueries: `bought` and `is_fav` in `DEAL_SELECT`, "customers above average" report, totals on `admin/index.php`
   - COUNT, AVG, SUM, MAX: ratings, "last 6 months" report
@@ -95,7 +97,7 @@ Schema in `sql/schema.sql`, data in `sql/seed.sql` (7 users, 13 deals, 12 mercha
   - 3+ queries joining tables with aggregates: revenue by category, top merchants, revenue by district and payment, best rated deals, last 6 months
 
   The eight reports are in `admin/reports.php`.
-- **Transaction:** `checkout.php` saves the order, items, coupon codes and empties the cart in one `beginTransaction()` / `commit()`, with `rollBack()` on error.
+- **Transaction:** `create_booking()` in `includes/queries.php` (called from `checkout.php`) saves the order, items, coupon codes and empties the cart in one `beginTransaction()` / `commit()`, with `rollBack()` on error.
 
 ### 5. JavaScript (`js/`)
 - `deals.js`: live search, filters, sorting and paging without reload.

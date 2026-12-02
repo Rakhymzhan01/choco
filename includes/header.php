@@ -2,11 +2,9 @@
 // expects $title (and optionally $page) from the page that includes it
 $user = current_user();
 $page = $page ?? '';
-$cartCount = cart_count();
+$cartCount = $user ? cart_count($user['id']) : 0;
 // categories with the number of active deals, for the category bar
-$cats = $pdo->query('SELECT c.id, c.name, c.icon, COUNT(d.id) AS deals
-    FROM categories c LEFT JOIN deals d ON d.category_id = c.id AND d.valid_until >= current_date
-    GROUP BY c.id ORDER BY c.sort_order')->fetchAll();
+$cats = categories_with_counts();
 $activeCat = $_GET['category'] ?? '';
 $searchQ = $page === 'deals' ? (string) ($_GET['q'] ?? '') : '';
 ?><!DOCTYPE html>

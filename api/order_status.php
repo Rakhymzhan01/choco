@@ -10,7 +10,5 @@ $status = $_POST['status'] ?? '';
 $id = filter_var($_POST['order_id'] ?? '', FILTER_VALIDATE_INT);
 if (!$id || !in_array($status, ['Pending', 'Confirmed', 'Completed', 'Cancelled'], true)) json_out(['ok' => false, 'error' => 'Invalid booking or status'], 400);
 
-$st = $pdo->prepare('UPDATE orders SET status = ? WHERE id = ?');
-$st->execute([$status, $id]);
-if (!$st->rowCount()) json_out(['ok' => false, 'error' => 'Booking not found'], 404);
+if (!set_order_status($id, $status)) json_out(['ok' => false, 'error' => 'Booking not found'], 404);
 json_out(['ok' => true, 'status' => $status]);

@@ -4,9 +4,7 @@ $user = require_login();
 $id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT);
 
 // the owner or an admin; anyone else gets the same "not found" so order numbers cannot be probed
-$st = $pdo->prepare('SELECT o.*, u.first_name, u.last_name, u.email FROM orders o JOIN users u ON u.id = o.user_id WHERE o.id = ? AND (o.user_id = ? OR ?)');
-$st->execute([$id ?: 0, $user['id'], $user['role'] === 'admin' ? 'true' : 'false']);
-$order = $st->fetch();
+$order = get_order($id ?: 0, $user['id'], $user['role'] === 'admin');
 if (!$order) {
     http_response_code(404);
     $title = 'Booking not found';
@@ -16,13 +14,9 @@ if (!$order) {
     exit;
 }
 
-$st = $pdo->prepare('SELECT oi.id, oi.title, oi.price, oi.qty, oi.deal_id FROM order_items oi WHERE oi.order_id = ? ORDER BY oi.id');
-$st->execute([$id]);
-$items = $st->fetchAll();
-$st = $pdo->prepare('SELECT cc.order_item_id, cc.code, cc.redeemed FROM coupon_codes cc JOIN order_items oi ON oi.id = cc.order_item_id WHERE oi.order_id = ? ORDER BY cc.id');
-$st->execute([$id]);
+$items = order_items($id);
 $codes = [];
-foreach ($st as $c) $codes[$c['order_item_id']][] = $c;
+foreach (order_coupons($id) as $c) $codes[$c['order_item_id']][] = $c;
 
 $title = 'Booking #' . $id;
 $page = 'orders';

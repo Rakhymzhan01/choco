@@ -2,9 +2,7 @@
 require __DIR__ . '/includes/bootstrap.php';
 $user = require_login();
 
-$st = $pdo->prepare(DEAL_SELECT . ' JOIN favorites fv ON fv.deal_id = d.id AND fv.user_id = :uid GROUP BY d.id, m.name, c.id, c.name, dis.name, fv.created_at ORDER BY fv.created_at DESC');
-$st->execute(['uid' => $user['id']]);
-$deals = $st->fetchAll();
+$deals = favorite_deals($user['id']);
 
 $title = 'Favorites';
 $page = 'favorites';

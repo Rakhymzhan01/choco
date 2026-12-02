@@ -3,9 +3,9 @@ require __DIR__ . '/includes/bootstrap.php';
 require __DIR__ . '/includes/search.php';
 
 $user = current_user();
-$res = search_deals($pdo, $_GET, $user['id'] ?? 0);   // works without JavaScript too
-$categories = $pdo->query('SELECT id, name, icon FROM categories ORDER BY sort_order')->fetchAll();
-$districts = $pdo->query('SELECT name FROM districts ORDER BY name')->fetchAll(PDO::FETCH_COLUMN);
+$res = search_deals($_GET, $user['id'] ?? 0);   // works without JavaScript too
+$categories = categories();
+$districts = array_column(districts(), 'name');
 $g = fn($k) => (string) ($_GET[$k] ?? '');
 
 $title = 'All deals';

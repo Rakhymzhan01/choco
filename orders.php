@@ -5,32 +5,16 @@ $user = require_login();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $oid = (int) ($_POST['order_id'] ?? 0);
-    // the WHERE clause makes sure it is the user's own order and that it can still be cancelled
-    $st = $pdo->prepare("UPDATE orders SET status = 'Cancelled' WHERE id = ? AND user_id = ? AND status IN ('Pending', 'Confirmed')");
-    $st->execute([$oid, $user['id']]);
-    flash($st->rowCount() ? 'success' : 'error', $st->rowCount() ? 'Booking #' . $oid . ' was cancelled.' : 'This booking cannot be cancelled.');
+    $done = cancel_order($oid, $user['id']);
+    flash($done ? 'success' : 'error', $done ? 'Booking #' . $oid . ' was cancelled.' : 'This booking cannot be cancelled.');
     redirect('orders.php');
 }
 
 $status = $_GET['status'] ?? '';
-$where = 'o.user_id = :u';
-$params = ['u' => $user['id']];
-if (in_array($status, ['Pending', 'Confirmed', 'Completed', 'Cancelled'], true)) {
-    $where .= ' AND o.status = :s';
-    $params['s'] = $status;
-}
-$perPage = 5;
-$st = $pdo->prepare("SELECT COUNT(*) FROM orders o WHERE $where");
-$st->execute($params);
-$pages = max(1, (int) ceil($st->fetchColumn() / $perPage));
-$p = min(max(1, (int) ($_GET['page'] ?? 1)), $pages);
-
-$st = $pdo->prepare("SELECT o.id, o.status, o.usage_date, o.usage_time, o.total, o.created_at,
-        string_agg(oi.title || ' × ' || oi.qty, ', ' ORDER BY oi.id) AS items
-    FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id
-    WHERE $where GROUP BY o.id ORDER BY o.created_at DESC LIMIT $perPage OFFSET " . (($p - 1) * $perPage));
-$st->execute($params);
-$orders = $st->fetchAll();
+$res = user_orders($user['id'], $status, $_GET['page'] ?? 1);
+$orders = $res['rows'];
+$pages = $res['pages'];
+$p = $res['page'];
 
 $title = 'My bookings';
 $page = 'orders';

@@ -13,21 +13,13 @@ if (!$dealId || !in_array($action, ['add', 'set', 'remove'], true)) json_out(['o
 if ($action !== 'remove' && !$qty) json_out(['ok' => false, 'error' => 'Quantity must be from 1 to 10'], 400);
 
 if ($action === 'remove') {
-    $pdo->prepare('DELETE FROM cart_items WHERE user_id = ? AND deal_id = ?')->execute([$user['id'], $dealId]);
+    cart_remove($user['id'], $dealId);
 } else {
-    $st = $pdo->prepare('SELECT valid_until >= current_date FROM deals WHERE id = ?');
-    $st->execute([$dealId]);
-    $active = $st->fetchColumn();
-    if ($active === false) json_out(['ok' => false, 'error' => 'Deal not found'], 404);
+    $active = deal_is_active($dealId);
+    if ($active === null) json_out(['ok' => false, 'error' => 'Deal not found'], 404);
     if (!$active) json_out(['ok' => false, 'error' => 'This deal has expired'], 409);
-    // adding the same deal again increases the quantity, but never above 10
-    $sql = $action === 'add'
-        ? 'INSERT INTO cart_items (user_id, deal_id, qty) VALUES (:u, :d, :q) ON CONFLICT (user_id, deal_id) DO UPDATE SET qty = LEAST(10, cart_items.qty + EXCLUDED.qty)'
-        : 'INSERT INTO cart_items (user_id, deal_id, qty) VALUES (:u, :d, :q) ON CONFLICT (user_id, deal_id) DO UPDATE SET qty = EXCLUDED.qty';
-    $pdo->prepare($sql)->execute(['u' => $user['id'], 'd' => $dealId, 'q' => $qty]);
+    cart_put($user['id'], $dealId, $qty, $action === 'add');   // "add" on a deal already in the cart increases the quantity
 }
 
-$st = $pdo->prepare('SELECT COALESCE(SUM(c.qty), 0) AS count, COALESCE(SUM(c.qty * d.price), 0) AS total FROM cart_items c JOIN deals d ON d.id = c.deal_id WHERE c.user_id = ?');
-$st->execute([$user['id']]);
-$sum = $st->fetch();
+$sum = cart_totals($user['id']);
 json_out(['ok' => true, 'count' => (int) $sum['count'], 'total' => (int) $sum['total'], 'total_text' => money($sum['total'])]);

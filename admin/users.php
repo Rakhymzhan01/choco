@@ -7,32 +7,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($id === (int) $admin['id']) {
         flash('error', 'You cannot change or delete your own account here.');   // so the last admin cannot lock everyone out
     } elseif (($_POST['action'] ?? '') === 'delete') {
-        $pdo->prepare('DELETE FROM users WHERE id = ?')->execute([$id]);
+        delete_user($id);
         flash('success', 'User deleted.');
     } elseif (($_POST['action'] ?? '') === 'role' && in_array($_POST['role'] ?? '', ['user', 'admin'], true)) {
-        $pdo->prepare('UPDATE users SET role = ? WHERE id = ?')->execute([$_POST['role'], $id]);
+        set_user_role($id, $_POST['role']);
         flash('success', 'Role changed.');
     }
     redirect('admin/users.php');
 }
 
 $q = trim($_GET['q'] ?? '');
-$where = 'TRUE';
-$params = [];
-if ($q !== '') {
-    $where = "(u.email ILIKE :q OR u.first_name || ' ' || u.last_name ILIKE :q)";
-    $params['q'] = '%' . addcslashes($q, '%_\\') . '%';
-}
-$perPage = 10;
-$st = $pdo->prepare("SELECT COUNT(*) FROM users u WHERE $where");
-$st->execute($params);
-$pages = max(1, (int) ceil($st->fetchColumn() / $perPage));
-$p = min(max(1, (int) ($_GET['page'] ?? 1)), $pages);
-
-$st = $pdo->prepare("SELECT u.id, u.first_name, u.last_name, u.email, u.phone, u.role, u.created_at, COUNT(o.id) AS orders, COALESCE(SUM(o.total) FILTER (WHERE o.status <> 'Cancelled'), 0) AS spent
-    FROM users u LEFT JOIN orders o ON o.user_id = u.id WHERE $where GROUP BY u.id ORDER BY u.id LIMIT $perPage OFFSET " . (($p - 1) * $perPage));
-$st->execute($params);
-$users = $st->fetchAll();
+$res = admin_users($q, $_GET['page'] ?? 1);
+$users = $res['rows'];
+$pages = $res['pages'];
+$p = $res['page'];
 
 admin_start('Users', 'users');
 ?>

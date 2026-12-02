@@ -3,11 +3,11 @@ require __DIR__ . '/../includes/admin.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
-    $pdo->prepare('DELETE FROM messages WHERE id = ?')->execute([(int) ($_POST['id'] ?? 0)]);
+    delete_message((int) ($_POST['id'] ?? 0));
     flash('success', 'Message deleted.');
     redirect('admin/messages.php');
 }
-$messages = $pdo->query('SELECT m.*, u.email AS account FROM messages m LEFT JOIN users u ON u.id = m.user_id ORDER BY m.created_at DESC')->fetchAll();
+$messages = all_messages();
 
 admin_start('Messages', 'messages');
 foreach ($messages as $m): ?>

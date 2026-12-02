@@ -15,6 +15,8 @@ try {
     fail_server($e);
 }
 
+require __DIR__ . '/queries.php';
+
 // database errors and other crashes end up here: details go to the log, the visitor sees a plain message
 set_exception_handler('fail_server');
 function fail_server(Throwable $e): void {
@@ -74,14 +76,11 @@ function csrf_check(): void {
 /* ---------- users and access ---------- */
 
 function current_user(): ?array {
-    global $pdo;
     static $user = false;
     if ($user === false) {
         $user = null;
         if (!empty($_SESSION['user_id'])) {
-            $st = $pdo->prepare('SELECT id, first_name, last_name, email, role, phone, dob, created_at FROM users WHERE id = ?');
-            $st->execute([$_SESSION['user_id']]);
-            $user = $st->fetch() ?: null;
+            $user = find_user((int) $_SESSION['user_id']);
             if (!$user) {
                 unset($_SESSION['user_id']);   // the account was deleted while logged in
             }
@@ -103,7 +102,6 @@ function require_login(): array {
 }
 
 function require_admin(): array {
-    global $pdo;
     $user = require_login();
     if ($user['role'] !== 'admin') {
         if (defined('IS_API')) {
@@ -117,17 +115,6 @@ function require_admin(): array {
         exit;
     }
     return $user;
-}
-
-function cart_count(): int {
-    global $pdo;
-    $user = current_user();
-    if (!$user) {
-        return 0;
-    }
-    $st = $pdo->prepare('SELECT COALESCE(SUM(qty), 0) FROM cart_items WHERE user_id = ?');
-    $st->execute([$user['id']]);
-    return (int) $st->fetchColumn();
 }
 
 function json_out(array $data, int $code = 200): void {
@@ -197,19 +184,6 @@ function deal_card(array $d): string {
         . '<span class="price-pill">' . money($d['price']) . '</span></div>'
         . '</div></article>';
 }
-
-// the base of every deal list query: deal + merchant + category + district, plus rating (LEFT JOIN reviews) and units sold
-const DEAL_SELECT = "SELECT d.id, d.title, d.old_price, d.price, d.image, d.valid_until,
-        m.name AS merchant, c.id AS category_id, c.name AS category, dis.name AS district,
-        COALESCE(ROUND(AVG(r.rating), 1), 0) AS avg_rating, COUNT(DISTINCT r.id) AS review_count,
-        (SELECT COALESCE(SUM(oi.qty), 0) FROM order_items oi JOIN orders o ON o.id = oi.order_id
-          WHERE oi.deal_id = d.id AND o.status <> 'Cancelled') AS bought,
-        EXISTS (SELECT 1 FROM favorites f WHERE f.deal_id = d.id AND f.user_id = :uid) AS is_fav
-    FROM deals d
-    JOIN merchants m ON m.id = d.merchant_id
-    JOIN categories c ON c.id = d.category_id
-    JOIN districts dis ON dis.id = d.district_id
-    LEFT JOIN reviews r ON r.deal_id = d.id";
 
 // form helpers: the error text under a field, and the value the user typed before
 function err(array $errors, string $key): string {

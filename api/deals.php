@@ -8,7 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     json_out(['ok' => false, 'error' => 'Use GET'], 405);
 }
 $user = current_user();
-$res = search_deals($pdo, $_GET, $user['id'] ?? 0);
+$res = search_deals($_GET, $user['id'] ?? 0);
 
 json_out([
     'ok' => true,

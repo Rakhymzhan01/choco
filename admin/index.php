@@ -1,19 +1,10 @@
 <?php
 require __DIR__ . '/../includes/admin.php';
 
-// one row of totals, each one is a separate subquery
-$t = $pdo->query("SELECT
-    (SELECT COUNT(*) FROM users) AS users,
-    (SELECT COUNT(*) FROM deals) AS deals,
-    (SELECT COUNT(*) FROM orders) AS orders,
-    (SELECT COALESCE(SUM(total), 0) FROM orders WHERE status <> 'Cancelled') AS revenue,
-    (SELECT COUNT(*) FROM messages) AS messages")->fetch();
-
-$byStatus = $pdo->query('SELECT status, COUNT(*) AS n, COALESCE(SUM(total), 0) AS sum FROM orders GROUP BY status ORDER BY n DESC')->fetchAll();
+$t = dashboard_totals();
+$byStatus = orders_by_status();
 $maxN = max(1, ...array_column($byStatus, 'n'));
-
-$recent = $pdo->query('SELECT o.id, o.total, o.status, o.created_at, u.first_name, u.last_name
-    FROM orders o JOIN users u ON u.id = o.user_id ORDER BY o.created_at DESC LIMIT 6')->fetchAll();
+$recent = recent_orders();
 
 admin_start('Dashboard', 'index');
 ?>

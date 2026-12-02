@@ -17,9 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($email === '') $errors['email'] = 'Enter your email.';
         if ($pass === '') $errors['password'] = 'Enter your password.';
     } else {
-        $st = $pdo->prepare('SELECT id, password_hash FROM users WHERE lower(email) = ?');
-        $st->execute([$email]);
-        $u = $st->fetch();
+        $u = find_login($email);
         if ($u && password_verify($pass, $u['password_hash'])) {
             session_regenerate_id(true);
             $_SESSION['user_id'] = (int) $u['id'];

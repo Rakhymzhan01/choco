@@ -3,7 +3,7 @@ require __DIR__ . '/../includes/admin.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
-    $pdo->prepare('DELETE FROM orders WHERE id = ?')->execute([(int) ($_POST['id'] ?? 0)]);
+    delete_order((int) ($_POST['id'] ?? 0));
     flash('success', 'Booking deleted.');
     redirect('admin/orders.php');
 }
@@ -11,33 +11,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $status = $_GET['status'] ?? '';
 $q = trim($_GET['q'] ?? '');
 $from = $_GET['from'] ?? '';
-$where = ['TRUE'];
-$params = [];
-if (in_array($status, ['Pending', 'Confirmed', 'Completed', 'Cancelled'], true)) {
-    $where[] = 'o.status = :s';
-    $params['s'] = $status;
-}
-if ($q !== '') {
-    $where[] = "(u.email ILIKE :q OR u.first_name || ' ' || u.last_name ILIKE :q OR o.id::text = :id)";
-    $params['q'] = '%' . addcslashes($q, '%_\\') . '%';
-    $params['id'] = $q;
-}
-if (valid_date($from)) {
-    $where[] = 'o.created_at >= :from';
-    $params['from'] = $from;
-}
-$base = 'FROM orders o JOIN users u ON u.id = o.user_id WHERE ' . implode(' AND ', $where);
-$perPage = 10;
-$st = $pdo->prepare("SELECT COUNT(*) $base");
-$st->execute($params);
-$pages = max(1, (int) ceil($st->fetchColumn() / $perPage));
-$p = min(max(1, (int) ($_GET['page'] ?? 1)), $pages);
-
-$st = $pdo->prepare("SELECT o.id, o.total, o.status, o.usage_date, o.created_at, u.first_name, u.last_name, u.email,
-        (SELECT string_agg(oi.title || ' × ' || oi.qty, ', ') FROM order_items oi WHERE oi.order_id = o.id) AS items
-    $base ORDER BY o.created_at DESC LIMIT $perPage OFFSET " . (($p - 1) * $perPage));
-$st->execute($params);
-$orders = $st->fetchAll();
+$res = admin_orders($status, $q, $from, $_GET['page'] ?? 1);
+$orders = $res['rows'];
+$pages = $res['pages'];
+$p = $res['page'];
 
 admin_start('Bookings', 'orders');
 ?>

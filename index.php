@@ -15,19 +15,7 @@ $rows = [
 
 $sections = [];
 foreach ($rows as [$name, $cats, $order, $link]) {
-    $params = ['uid' => $uid];
-    $where = 'd.valid_until >= current_date';
-    if ($cats) {
-        $marks = [];
-        foreach ($cats as $i => $c) {
-            $marks[] = ":c$i";
-            $params["c$i"] = $c;
-        }
-        $where .= ' AND d.category_id IN (' . implode(', ', $marks) . ')';
-    }
-    $st = $pdo->prepare(DEAL_SELECT . " WHERE $where GROUP BY d.id, m.name, c.id, c.name, dis.name ORDER BY $order LIMIT 9");
-    $st->execute($params);
-    if ($deals = $st->fetchAll()) {
+    if ($deals = top_deals($uid, $cats, $order, 9)) {
         $sections[] = [$name, $link, $deals];
     }
 }

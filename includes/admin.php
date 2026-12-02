@@ -3,7 +3,7 @@ require __DIR__ . '/bootstrap.php';
 $admin = require_admin();
 
 function admin_start(string $title, string $active): void {
-    global $pdo, $user, $scripts;
+    global $scripts;
     $GLOBALS['title'] = $title;
     $GLOBALS['page'] = 'admin';
     $scripts = ['admin'];

@@ -17,31 +17,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($phone !== '' && !valid_phone($phone)) $errors['phone'] = 'Phone must be 10–18 digits.';
         if ($dob !== '' && (!valid_date($dob) || $dob > date('Y-m-d') || $dob < '1900-01-01')) $errors['dob'] = 'Enter a real date of birth.';
         if (!$errors) {
-            $pdo->prepare('UPDATE users SET first_name = ?, last_name = ?, phone = ?, dob = ? WHERE id = ?')
-                ->execute([$first, $last, $phone, $dob ?: null, $user['id']]);
+            update_profile($user['id'], $first, $last, $phone, $dob ?: null);
             flash('success', 'Profile updated.');
             redirect('profile.php');
         }
     } elseif ($action === 'password') {
-        $st = $pdo->prepare('SELECT password_hash FROM users WHERE id = ?');
-        $st->execute([$user['id']]);
         $new = $_POST['new_password'] ?? '';
-        if (!password_verify($_POST['old_password'] ?? '', $st->fetchColumn())) $errors['old_password'] = 'Current password is wrong.';
+        if (!password_verify($_POST['old_password'] ?? '', password_hash_of($user['id']))) $errors['old_password'] = 'Current password is wrong.';
         if (!valid_password($new)) $errors['new_password'] = 'Password needs at least 8 characters with a letter and a number.';
         elseif ($new !== ($_POST['new_password2'] ?? '')) $errors['new_password2'] = 'Passwords do not match.';
         if (!$errors) {
-            $pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([password_hash($new, PASSWORD_DEFAULT), $user['id']]);
+            set_password($user['id'], password_hash($new, PASSWORD_DEFAULT));
             session_regenerate_id(true);
             flash('success', 'Password changed.');
             redirect('profile.php');
         }
     } elseif ($action === 'delete') {
-        $st = $pdo->prepare('SELECT password_hash FROM users WHERE id = ?');
-        $st->execute([$user['id']]);
-        if (!password_verify($_POST['confirm_password'] ?? '', $st->fetchColumn())) {
+        if (!password_verify($_POST['confirm_password'] ?? '', password_hash_of($user['id']))) {
             $errors['confirm_password'] = 'Wrong password, the account was not deleted.';
         } else {
-            $pdo->prepare('DELETE FROM users WHERE id = ?')->execute([$user['id']]);
+            delete_user($user['id']);
             $_SESSION = [];
             session_regenerate_id(true);
             flash('info', 'Your account has been deleted.');
@@ -50,13 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// counts for the stat boxes
-$st = $pdo->prepare('SELECT (SELECT COUNT(*) FROM orders WHERE user_id = :u) AS orders,
-        (SELECT COALESCE(SUM(total), 0) FROM orders WHERE user_id = :u AND status <> \'Cancelled\') AS spent,
-        (SELECT COUNT(*) FROM favorites WHERE user_id = :u) AS favs,
-        (SELECT COUNT(*) FROM reviews WHERE user_id = :u) AS reviews');
-$st->execute(['u' => $user['id']]);
-$stats = $st->fetch();
+$stats = profile_stats($user['id']);
 
 $title = 'Profile';
 $page = 'profile';

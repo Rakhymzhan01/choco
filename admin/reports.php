@@ -1,54 +1,14 @@
 <?php
 require __DIR__ . '/../includes/admin.php';
 
-// revenue and coupons sold per category
-$byCategory = $pdo->query("SELECT c.name, c.icon, COUNT(DISTINCT o.id) AS orders, SUM(oi.qty) AS coupons, SUM(oi.qty * oi.price) AS revenue
-    FROM order_items oi
-    JOIN orders o ON o.id = oi.order_id AND o.status <> 'Cancelled'
-    JOIN deals d ON d.id = oi.deal_id
-    JOIN categories c ON c.id = d.category_id
-    GROUP BY c.id ORDER BY revenue DESC")->fetchAll();
-
-// bookings per month for the last 6 months
-$monthly = $pdo->query("SELECT to_char(date_trunc('month', created_at), 'Mon YYYY') AS month, COUNT(*) AS orders,
-        SUM(total) AS revenue, ROUND(AVG(total)) AS avg_order, MAX(total) AS biggest
-    FROM orders WHERE status <> 'Cancelled' AND created_at >= date_trunc('month', now()) - interval '5 months'
-    GROUP BY date_trunc('month', created_at) ORDER BY date_trunc('month', created_at)")->fetchAll();
-
-// merchants with at least 5 coupons sold
-$topMerchants = $pdo->query("SELECT m.name, COUNT(DISTINCT d.id) AS deals, SUM(oi.qty) AS coupons, SUM(oi.qty * oi.price) AS revenue
-    FROM merchants m
-    JOIN deals d ON d.merchant_id = m.id
-    JOIN order_items oi ON oi.deal_id = d.id
-    JOIN orders o ON o.id = oi.order_id AND o.status <> 'Cancelled'
-    GROUP BY m.id HAVING SUM(oi.qty) >= 5 ORDER BY revenue DESC LIMIT 8")->fetchAll();
-
-// deals that nobody has booked yet
-$unsold = $pdo->query("SELECT d.id, d.title, m.name AS merchant, d.price
-    FROM deals d JOIN merchants m ON m.id = d.merchant_id
-    LEFT JOIN order_items oi ON oi.deal_id = d.id
-    WHERE oi.id IS NULL ORDER BY d.created_at DESC")->fetchAll();
-
-// customers who spent more than the average customer
-$bigSpenders = $pdo->query("SELECT u.first_name, u.last_name, u.email, COUNT(o.id) AS orders, SUM(o.total) AS spent
-    FROM users u JOIN orders o ON o.user_id = u.id AND o.status <> 'Cancelled'
-    GROUP BY u.id
-    HAVING SUM(o.total) > (SELECT AVG(per_user) FROM (SELECT SUM(total) AS per_user FROM orders WHERE status <> 'Cancelled' GROUP BY user_id) x)
-    ORDER BY spent DESC")->fetchAll();
-
-// deals that expire in the next 30 days
-$expiring = $pdo->query("SELECT d.id, d.title, d.valid_until, d.valid_until - current_date AS days_left
-    FROM deals d WHERE d.valid_until BETWEEN current_date AND current_date + 30 ORDER BY d.valid_until")->fetchAll();
-
-// best rated deals with at least 2 reviews
-$bestRated = $pdo->query("SELECT d.id, d.title, m.name AS merchant, ROUND(AVG(r.rating), 2) AS rating, COUNT(r.id) AS reviews
-    FROM deals d JOIN merchants m ON m.id = d.merchant_id JOIN reviews r ON r.deal_id = d.id
-    GROUP BY d.id, m.name HAVING COUNT(r.id) >= 2 AND AVG(r.rating) >= 4 ORDER BY rating DESC, reviews DESC LIMIT 5")->fetchAll();
-
-// bookings per district and payment method
-$byDistrict = $pdo->query("SELECT dis.name AS district, o.payment, COUNT(DISTINCT o.id) AS orders, SUM(oi.qty * oi.price) AS revenue
-    FROM order_items oi JOIN orders o ON o.id = oi.order_id JOIN deals d ON d.id = oi.deal_id JOIN districts dis ON dis.id = d.district_id
-    WHERE o.status IN ('Confirmed', 'Completed') GROUP BY dis.name, o.payment ORDER BY revenue DESC LIMIT 10")->fetchAll();
+$byCategory = report_revenue_by_category();
+$monthly = report_last_months();
+$topMerchants = report_top_merchants();
+$unsold = report_unsold_deals();
+$bigSpenders = report_big_spenders();
+$expiring = report_expiring_deals();
+$bestRated = report_best_rated();
+$byDistrict = report_by_district();
 
 admin_start('Reports', 'reports');
 function report(string $title, array $head, array $rows, callable $cells): void {

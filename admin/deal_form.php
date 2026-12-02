@@ -4,17 +4,15 @@ require __DIR__ . '/../includes/admin.php';
 $id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT) ?: 0;
 $deal = [];
 if ($id) {
-    $st = $pdo->prepare('SELECT * FROM deals WHERE id = ?');
-    $st->execute([$id]);
-    $deal = $st->fetch();
+    $deal = deal_row($id);
     if (!$deal) {
         flash('error', 'That deal does not exist.');
         redirect('admin/deals.php');
     }
 }
-$merchants = $pdo->query('SELECT id, name FROM merchants ORDER BY name')->fetchAll();
-$cats = $pdo->query('SELECT id, name FROM categories ORDER BY sort_order')->fetchAll();
-$districts = $pdo->query('SELECT id, name FROM districts ORDER BY name')->fetchAll();
+$merchants = merchant_list();
+$cats = categories();
+$districts = districts();
 $images = array_map('basename', glob(__DIR__ . '/../images/deals/*.{svg,jpg}', GLOB_BRACE));
 sort($images);
 
@@ -39,14 +37,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($f['features'] === '') $errors['features'] = 'Add at least one feature (one per line).';
 
     if (!$errors) {
-        $vals = array_values($f);
-        if ($id) {
-            $pdo->prepare('UPDATE deals SET title=?, merchant_id=?, category_id=?, district_id=?, old_price=?, price=?, image=?, valid_until=?, description=?, features=?, conditions=? WHERE id=?')->execute([...$vals, $id]);
-            flash('success', 'Deal updated.');
-        } else {
-            $pdo->prepare('INSERT INTO deals (title, merchant_id, category_id, district_id, old_price, price, image, valid_until, description, features, conditions) VALUES (?,?,?,?,?,?,?,?,?,?,?)')->execute($vals);
-            flash('success', 'Deal created.');
-        }
+        save_deal($id, array_values($f));
+        flash('success', $id ? 'Deal updated.' : 'Deal created.');
         redirect('admin/deals.php');
     }
     $deal = $f;

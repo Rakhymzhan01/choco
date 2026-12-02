@@ -23,17 +23,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!valid_password($pass)) $errors['password'] = 'Password needs at least 8 characters with a letter and a number.';
     elseif ($pass !== $pass2) $errors['password2'] = 'Passwords do not match.';
     if (!isset($errors['email'])) {
-        $st = $pdo->prepare('SELECT 1 FROM users WHERE lower(email) = ?');
-        $st->execute([$email]);
-        if ($st->fetchColumn()) $errors['email'] = 'This email is already registered.';
+        if (email_taken($email)) $errors['email'] = 'This email is already registered.';
     }
 
     if (!$errors) {
         try {
-            $st = $pdo->prepare('INSERT INTO users (first_name, last_name, email, password_hash, phone, dob) VALUES (?, ?, ?, ?, ?, ?) RETURNING id');
-            $st->execute([$first, $last, $email, password_hash($pass, PASSWORD_DEFAULT), $phone, $dob ?: null]);
+            $newId = create_user($first, $last, $email, password_hash($pass, PASSWORD_DEFAULT), $phone, $dob ?: null);
             session_regenerate_id(true);
-            $_SESSION['user_id'] = (int) $st->fetchColumn();
+            $_SESSION['user_id'] = $newId;
             flash('success', 'Welcome to Choco, ' . $first . '! Your account is ready.');
             redirect('index.php');
         } catch (PDOException $e) {

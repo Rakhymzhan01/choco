@@ -4,36 +4,18 @@ require __DIR__ . '/../includes/admin.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $id = (int) ($_POST['id'] ?? 0);
-    $pdo->prepare('DELETE FROM deals WHERE id = ?')->execute([$id]);   // old bookings keep their copy of title and price
+    delete_deal($id);
     flash('success', 'Deal deleted.');
     redirect('admin/deals.php');
 }
 
 $q = trim($_GET['q'] ?? '');
 $cat = $_GET['category'] ?? '';
-$where = ['TRUE'];
-$params = [];
-if ($q !== '') {
-    $where[] = '(d.title ILIKE :q OR m.name ILIKE :q)';
-    $params['q'] = '%' . addcslashes($q, '%_\\') . '%';
-}
-if ($cat !== '') {
-    $where[] = 'd.category_id = :cat';
-    $params['cat'] = $cat;
-}
-$from = 'FROM deals d JOIN merchants m ON m.id = d.merchant_id JOIN categories c ON c.id = d.category_id WHERE ' . implode(' AND ', $where);
-$perPage = 8;
-$st = $pdo->prepare("SELECT COUNT(*) $from");
-$st->execute($params);
-$pages = max(1, (int) ceil($st->fetchColumn() / $perPage));
-$p = min(max(1, (int) ($_GET['page'] ?? 1)), $pages);
-
-$st = $pdo->prepare("SELECT d.id, d.title, d.price, d.old_price, d.image, d.valid_until, m.name AS merchant, c.name AS category,
-        (SELECT COALESCE(SUM(oi.qty), 0) FROM order_items oi WHERE oi.deal_id = d.id) AS sold
-    $from ORDER BY d.id DESC LIMIT $perPage OFFSET " . (($p - 1) * $perPage));
-$st->execute($params);
-$deals = $st->fetchAll();
-$cats = $pdo->query('SELECT id, name FROM categories ORDER BY sort_order')->fetchAll();
+$res = admin_deals($q, $cat, $_GET['page'] ?? 1);
+$deals = $res['rows'];
+$pages = $res['pages'];
+$p = $res['page'];
+$cats = categories();
 
 admin_start('Deals', 'deals');
 ?>

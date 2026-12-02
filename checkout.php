@@ -2,9 +2,7 @@
 require __DIR__ . '/includes/bootstrap.php';
 $user = require_login();
 
-$st = $pdo->prepare('SELECT d.id, d.title, d.price, d.valid_until, c.qty FROM cart_items c JOIN deals d ON d.id = c.deal_id WHERE c.user_id = ? ORDER BY d.id');
-$st->execute([$user['id']]);
-$items = $st->fetchAll();
+$items = cart_for_checkout($user['id']);
 if (!$items) {
     flash('info', 'Your cart is empty.');
     redirect('cart.php');
@@ -34,29 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$errors) {
-        // all or nothing: the order, its items, the coupon codes and the emptied cart are saved in one transaction
-        $pdo->beginTransaction();
-        try {
-            $total = 0;
-            foreach ($items as $i) $total += $i['price'] * $i['qty'];   // price comes from the database, not from the browser
-            $st = $pdo->prepare('INSERT INTO orders (user_id, usage_date, usage_time, people, phone, comment, payment, total) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id');
-            $st->execute([$user['id'], $date, $time, $people, $phone, $comment, $payment, $total]);
-            $orderId = (int) $st->fetchColumn();
-            $addItem = $pdo->prepare('INSERT INTO order_items (order_id, deal_id, title, price, qty) VALUES (?, ?, ?, ?, ?) RETURNING id');
-            $addCode = $pdo->prepare('INSERT INTO coupon_codes (order_item_id, code) VALUES (?, ?)');
-            foreach ($items as $i) {
-                $addItem->execute([$orderId, $i['id'], $i['title'], $i['price'], $i['qty']]);
-                $itemId = (int) $addItem->fetchColumn();
-                for ($n = 0; $n < $i['qty']; $n++) {
-                    $addCode->execute([$itemId, 'CHK-' . strtoupper(bin2hex(random_bytes(4)))]);
-                }
-            }
-            $pdo->prepare('DELETE FROM cart_items WHERE user_id = ?')->execute([$user['id']]);
-            $pdo->commit();
-        } catch (Throwable $e) {
-            $pdo->rollBack();
-            throw $e;
-        }
+        $orderId = create_booking($user['id'], ['date' => $date, 'time' => $time, 'people' => $people, 'phone' => $phone, 'comment' => $comment, 'payment' => $payment], $items);
         redirect('order.php?id=' . $orderId . '&new=1');
     }
 }
